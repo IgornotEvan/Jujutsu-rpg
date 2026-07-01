@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Feiticeiro Supremo - Jujutsu Kaisen RPG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #0b0f19; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .radar-container { background: radial-gradient(circle, rgba(17,24,39,1) 0%, rgba(11,15,25,1) 100%); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #6b21a8; border-radius: 3px; }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col">
+
+    <header class="bg-gray-900 border-b border-purple-900/40 p-4 flex flex-col md:flex-row justify-between items-center shadow-lg gap-4">
+        <div class="flex items-center gap-3">
+            <span class="text-purple-500 text-2xl font-black tracking-wider"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>FEITICEIROS & MALDIÇÕES</span>
+            <span class="bg-purple-900/60 text-purple-300 text-xs px-2 py-1 rounded border border-purple-500/30">v2.5 Oficial</span>
+        </div>
+        <nav class="flex flex-wrap gap-2">
+            <button id="btn-ficha" onclick="switchTab('ficha')" class="tab-btn bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-md font-medium text-sm transition">Ficha Pessoal</button>
+            <button id="btn-perfil" onclick="switchTab('perfil')" class="tab-btn text-gray-400 hover:text-white hover:bg-gray-800 px-4 py-2 rounded-md text-sm transition">Perfil Amaldiçoado</button>
+            <button id="btn-inventario" onclick="switchTab('inventario')" class="tab-btn text-gray-400 hover:text-white hover:bg-gray-800 px-4 py-2 rounded-md text-sm transition">Inventário & Registro</button>
+            <button id="btn-treino" onclick="switchTab('treino')" class="tab-btn text-gray-400 hover:text-white hover:bg-gray-800 px-4 py-2 rounded-md text-sm transition">Treinos & Invocações</button>
+        </nav>
+    </header>
+
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-4 p-6 gap-6 max-w-7xl w-full mx-auto">
+        
+        <div class="bg-gray-900/80 backdrop-blur border border-gray-800 p-5 rounded-xl flex flex-col gap-5 shadow-xl h-fit">
+            <div class="relative group w-full aspect-square bg-gray-800 rounded-lg overflow-hidden border-2 border-gray-700 hover:border-purple-500 transition flex flex-col justify-center items-center cursor-pointer">
+                <img id="avatarPreview" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=500" alt="Foto" class="w-full h-full object-cover">
+                <div class="absolute bg-black/60 inset-0 flex flex-col justify-center items-center p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-center">
+                    <i class="fa-solid fa-camera text-3xl text-purple-400 mb-2"></i>
+                    <p class="text-xs text-gray-200">Mudar Foto</p>
+                </div>
+                <input type="file" id="imageInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer">
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-purple-400 font-bold uppercase">Nome do Feiticeiro</label>
+                    <input type="text" placeholder="Nome" class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 focus:border-purple-500 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold">Origem</label>
+                        <input type="text" placeholder="Ex: Herdado" class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold">Grau</label>
+                        <input type="text" placeholder="4º Grau" class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold">Nível</label>
+                        <input type="number" value="1" class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm text-center">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 font-bold">Defesa Total</label>
+                        <input type="number" value="10" class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm text-center">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4 pt-2 border-t border-gray-800">
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-red-400"><i class="fa-solid fa-heart mr-1"></i> PONTOS DE VIDA</span>
+                    </div>
+                    <div class="flex gap-1">
+                        <input type="number" placeholder="Atual" value="45" class="w-1/2 bg-gray-950 border border-red-900/40 rounded px-2 py-1 text-sm font-bold text-center text-red-400">
+                        <input type="number" placeholder="Máx" value="45" class="w-1/2 bg-gray-950 border border-gray-800 rounded px-2 py-1 text-sm text-center text-gray-400">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-cyan-400"><i class="fa-solid fa-bolt mr-1"></i> ENERGIA / ESTAMINA</span>
+                    </div>
+                    <div class="flex gap-1">
+                        <input type="number" placeholder="Atual" value="12" class="w-1/2 bg-gray-950 border border-cyan-900/40 rounded px-2 py-1 text-sm font-bold text-center text-cyan-400">
+                        <input type="number" placeholder="Máx" value="12" class="w-1/2 bg-gray-950 border border-gray-800 rounded px-2 py-1 text-sm text-center text-gray-400">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3 flex flex-col gap-6">
+
+            <section id="tab-content-ficha" class="tab-pane flex flex-col md:flex-row gap-6 bg-gray-900/80 border border-gray-800 p-6 rounded-xl shadow-xl">
+                <div class="flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-shield-halved text-purple-500"></i> Atributos Base</h2>
+                    </div>
+                    <div class="flex items-center justify-between bg-gray-950 p-2 rounded border border-gray-800"><span class="text-sm font-bold text-red-400"><i class="fa-solid fa-dumbbell w-6"></i> Força</span><input type="number" id="attr-for" value="10" class="w-14 bg-gray-900 border border-gray-700 text-center font-bold rounded py-0.5"></div>
+                    <div class="flex items-center justify-between bg-gray-950 p-2 rounded border border-gray-800"><span class="text-sm font-bold text-orange-400"><i class="fa-solid fa-person-running w-6"></i> Destreza</span><input type="number" id="attr-des" value="12" class="w-14 bg-gray-900 border border-gray-700 text-center font-bold rounded py-0.5"></div>
+                    <div class="flex items-center justify-between bg-gray-950 p-2 rounded border border-gray-800"><span class="text-sm font-bold text-yellow-500"><i class="fa-solid fa-bone w-6"></i> Constituição</span><input type="number" id="attr-con" value="10" class="w-14 bg-gray-900 border border-gray-700 text-center font-bold rounded py-0.5"></div>
+                    <div class="flex items-center justify-between bg-gray-950 p-2 rounded border border-gray-800"><span class="text-sm font-bold text-blue-400"><i class="fa-solid fa-brain w-6"></i> Inteligência</span><input type="number" id="attr-int" value="14" class="w-14 bg-gray-900 border border-gray-700 text-center font-bold rounded py-0.5"></div>
+                    <div class="flex items-center justify-between bg-gray-950 p-2 rounded border border-gray-800"><span class="text-sm font-bold text-green-400"><i class="fa-solid fa-book-open w-6"></i> Sabedoria</span><input type="number" id="attr-sab" value="10" class="w-14 bg-gray-900 border border-gray-700 text-center font-bold rounded py-0.5"></div>
+                    <div class="flex items-center justify-between bg-gray-950 p-2 rounded border border-gray-800"><span class="text-sm font-bold text-purple-400"><i class="fa-solid fa-eye w-6"></i> Presença</span><input type="number" id="attr-pre" value="16" class="w-14 bg-gray-900 border border-gray-700 text-center font-bold rounded py-0.5"></div>
+                </div>
+                <div class="flex-1 flex flex-col justify-center items-center radar-container p-4 rounded-xl border border-gray-800 relative min-h-[280px]">
+                    <canvas id="xenoverseRadar" class="max-w-[260px] max-h-[260px]"></canvas>
+                </div>
+            </section>
+
+            <section id="tab-content-perfil" class="tab-pane hidden grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-900/80 border border-gray-800 p-6 rounded-xl shadow-xl">
+                <div class="space-y-4">
+                    <h2 class="text-lg font-bold text-purple-400"><i class="fa-solid fa-fire mr-2"></i>Técnica & Domínios</h2>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-xs text-gray-400">Nome da Técnica</label>
+                            <input type="text" placeholder="Ilimitado, Altivez..." class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400">Atributo Principal</label>
+                            <input type="text" placeholder="Ex: Presença" class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-xs text-purple-400 font-bold">CD Técnica</label>
+                            <input type="number" value="12" class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm text-center">
+                        </div>
+                        <div>
+                            <label class="text-xs text-purple-400 font-bold">CD Amaldiçoada</label>
+                            <input type="number" value="12" class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm text-center">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400">Descrição da Técnica</label>
+                        <textarea rows="2" placeholder="Funcionamento base..." class="w-full bg-gray-950 border border-gray-800 rounded px-3 py-1.5 text-sm focus:outline-none"></textarea>
+                    </div>
+                    
+                    <div class="pt-2 border-t border-gray-800">
+                        <label class="text-xs font-bold text-gray-400 uppercase block mb-2">Níveis de Aptidão (0 a 5)</label>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <div class="bg-gray-950 p-1.5 rounded border border-gray-800 text-center"><p class="text-purple-400 font-bold">Aura (AU)</p><input type="number" value="0" min="0" max="5" class="w-full bg-transparent text-center font-bold text-white focus:outline-none"></div>
+                            <div class="bg-gray-950 p-1.5 rounded border border-gray-800 text-center"><p class="text-purple-400 font-bold">Combate (CL)</p><input type="number" value="0" min="0" max="5" class="w-full bg-transparent text-center font-bold text-white focus:outline-none"></div>
+                            <div class="bg-gray-950 p-1.5 rounded border border-gray-800 text-center"><p class="text-purple-400 font-bold">Domínio (DOM)</p><input type="number" value="0" min="0" max="5" class="w-full bg-transparent text-center font-bold text-white focus:outline-none"></div>
+                            <div class="bg-gray-950 p-1.5 rounded border border-gray-800 text-center"><p class="text-purple-400 font-bold">Barreira (BAR)</p><input type="number" value="0" min="0" max="5" class="w-full bg-transparent text-center font-bold text-white focus:outline-none"></div>
+                            <div class="bg-gray-950 p-1.5 rounded border border-gray-800 text-center"><p class="text-purple-400 font-bold">E. Reversa (ER)</p><input type="number" value="0" min="0" max="5" class="w-full bg-transparent text-center font-bold text-white focus:outline-none"></div>
+                            <div class="bg-gray-950 p-1.5 rounded border border-gray-800 text-center"><p class="text-purple-400 font-bold">Especial (ESP)</p><input type="number" value="0" min="0" max="5" class="w-full bg-transparent text-center font-bold text-white focus:outline-none"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-gray-800">
+                        <h3 class="text-sm font-bold text-cyan-400 mb-1"><i class="fa-solid fa-circle-nodes mr-2"></i>Expansão de Domínio</h3>
+                        <div class="grid grid-cols-2 gap-2 mb-2">
+                            <input type="text" placeholder="Nome do Domínio" class="w-full bg-gray-950 border border-gray-800 rounded px-2 py-1 text-xs">
+                            <input type="text" placeholder="Tipo de Domínio" class="w-full bg-gray-950 border border-gray-800 rounded px-2 py-1 text-xs">
+                        </div>
+                        <textarea rows="2" placeholder="Efeitos e Condições..." class="w-full bg-gray-950 border border-gray-800 rounded px-2 py-1 text-xs focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <div class="space-y-4 flex flex-col h-full">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-cyan-400"><i class="fa-solid fa-scroll mr-2"></i>Lista de Feitiços & Técnicas</h2>
+                        <button onclick="addFeitico()" class="bg-purple-800 hover:bg-purple-700 text-white text-xs px-2.5 py-1.5 rounded font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Adicionar Feitiço
+                        </button>
+                    </div>
+                    <div id="feiticos-container" class="space-y-3 max-h-[440px] overflow-y-auto pr-2 flex-1">
+                        </div>
+                </div>
+            </section>
+
+            <section id="tab-content-inventario" class="tab-pane hidden grid grid-cols-1 md:grid-cols-3 gap-6 bg-gray-900/80 border border-gray-800 p-6 rounded-xl shadow-xl">
+                <div class="space-y-3 bg-gray-950 p-4 rounded-lg border border-gray-800 h-fit text-xs">
+                    <h2 class="text-sm font-bold text-purple-400 uppercase tracking-wider mb-1"><i class="fa-solid fa-user-tag mr-2"></i>Aparência & RP</h2>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <div><label class="text-gray-400">Idade</label><input type="text" class="w-full bg-gray-900 border border-gray-800 rounded p-1"></div>
+                        <div><label class="text-gray-400">Altura</label><input type="text" class="w-full bg-gray-900 border border-gray-800 rounded p-1"></div>
+                        <div><label class="text-gray-400">Peso</label><input type="text" class="w-full bg-gray-900 border border-gray-800 rounded p-1"></div>
+                        <div><label class="text-gray-400">Gênero</label><input type="text" class="w-full bg-gray-900 border border-gray-800 rounded p-1"></div>
+                        <div><label class="text-gray-400">Cabelos</label><input type="text" class="w-full bg-gray-900 border border-gray-800 rounded p-1"></div>
+                        <div><label class="text-gray-400">Olhos</label><input type="text" class="w-full bg-gray-900 border border-gray-800 rounded p-1"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div><label class="text-gray-400">Pele</label><input type="text" class="w-full bg-gray-900 border border-gray-800 rounded p-1"></div>
+                        <div><label class="text-gray-400">Marcas</label><input type="text" class="w-full bg-gray-900 border border-gray-800 rounded p-1"></div>
+                    </div>
+                    <div><label class="text-gray-400">Roupas Usadas</label><textarea rows="1" class="w-full bg-gray-900 border border-gray-800 rounded p-1 focus:outline-none"></textarea></div>
+                    <div><label class="text-gray-400">Traços / Personalidade / Complicações</label><textarea rows="3" placeholder="Ideais, Ligações, Traços de Personalidade..." class="w-full bg-gray-900 border border-gray-800 rounded p-1 focus:outline-none"></textarea></div>
+                </div>
+
+                <div class="md:col-span-2 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-backpack text-purple-500"></i> Inventário de Equipamentos</h2>
+                        <button onclick="addItem()" class="bg-purple-800 hover:bg-purple-700 text-white text-xs px-2.5 py-1.5 rounded font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Adicionar Item
+                        </button>
+                    </div>
+                    <div class="border border-gray-800 rounded-lg overflow-hidden max-h-[380px] overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="sticky top-0 bg-gray-950 text-purple-400 border-b border-gray-800 font-bold z-10">
+                                <tr>
+                                    <th class="p-2.5">Nome do Item</th>
+                                    <th class="p-2.5 w-16 text-center">Qtd.</th>
+                                    <th class="p-2.5 w-16 text-center">Peso</th>
+                                    <th class="p-2.5 w-20 text-center">Preço</th>
+                                    <th class="p-2.5 w-10 text-center">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventario-body" class="divide-y divide-gray-800/50 bg-gray-900/40">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-content-treino" class="tab-pane hidden grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-900/80 border border-gray-800 p-6 rounded-xl shadow-xl">
+                
+                <div class="space-y-4">
+                    <h2 class="text-lg font-bold text-green-400"><i class="fa-solid fa-dumbbell mr-2"></i>Treinamentos Oficiais (F&M)</h2>
+                    <div class="grid grid-cols-1 gap-2.5 text-xs max-h-[440px] overflow-y-auto pr-1">
+                        
+                        <div class="bg-gray-950 p-2.5 rounded border border-gray-800 space-y-1.5">
+                            <div class="flex justify-between items-center"><span class="font-bold text-white">Treino de Agilidade</span></div>
+                            <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">1ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">2ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">3ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">4ª Et.</label>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-950 p-2.5 rounded border border-gray-800 space-y-1.5">
+                            <div class="flex justify-between items-center"><span class="font-bold text-white">Treino de Barreiras</span></div>
+                            <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">1ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">2ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">3ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">4ª Et.</label>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-950 p-2.5 rounded border border-gray-800 space-y-1.5">
+                            <div class="flex justify-between items-center"><span class="font-bold text-white">Treino de Compreensão</span></div>
+                            <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">1ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">2ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">3ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">4ª Et.</label>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-950 p-2.5 rounded border border-gray-800 space-y-1.5">
+                            <div class="flex justify-between items-center"><span class="font-bold text-white">Controle de Energia</span></div>
+                            <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">1ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">2ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">3ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">4ª Et.</label>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-950 p-2.5 rounded border border-gray-800 space-y-1.5">
+                            <div class="flex justify-between items-center"><span class="font-bold text-white">Treino de Domínios</span></div>
+                            <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">1ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">2ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">3ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">4ª Et.</label>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-950 p-2.5 rounded border border-gray-800 space-y-1.5">
+                            <div class="flex justify-between items-center"><span class="font-bold text-white">Energia Reversa</span></div>
+                            <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">1ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">2ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">3ª Et.</label>
+                                <label class="bg-gray-900 p-1 rounded border border-gray-800 block cursor-pointer"><input type="checkbox" class="mr-1">4ª Et.</label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="space-y-4 flex flex-col h-full">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-purple-400"><i class="fa-solid fa-spaghetti-monster-flying mr-2"></i>Shikigamis & Fantoches</h2>
+                        <button onclick="addInvocacao()" class="bg-purple-800 hover:bg-purple-700 text-white text-xs px-2.5 py-1.5 rounded font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Invocar Criatura
+                        </button>
+                    </div>
+                    <div id="invocacoes-container" class="space-y-3 max-h-[440px] overflow-y-auto pr-1 flex-1">
+                        </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // 1. SISTEMA DE NAVEGAÇÃO ENTRE ABAS
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-purple-700', 'text-white');
+                btn.classList.add('text-gray-400', 'hover:bg-gray-800');
+            });
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            activeBtn.classList.add('bg-purple-700', 'text-white');
+            activeBtn.classList.remove('text-gray-400', 'hover:bg-gray-800');
+        }
+
+        // 2. CONTROLE DO PROCESSO DE IMAGEM
+        const imageInput = document.getElementById('imageInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        imageInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.addEventListener('load', function() { avatarPreview.setAttribute('src', this.result); });
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 3. ADICIONADOR DINÂMICO DE FEITIÇOS/TÉCNICAS
+        function addFeitico() {
+            const container = document.getElementById('feiticos-container');
+            const newFeitico = document.createElement('div');
+            newFeitico.className = "bg-gray-950 p-3 rounded border border-gray-800 relative group transition hover:border-purple-900";
+            newFeitico.innerHTML = `
+                <button onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-gray-500 hover:text-red-400 text-xs transition">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+                <div class="grid grid-cols-3 gap-1 mb-1.5 pr-6">
+                    <select class="bg-gray-900 border border-gray-800 rounded px-1.5 py-0.5 text-[11px] text-purple-400 font-bold">
+                        <option>Nível 0</option><option selected>Nível 1</option><option>Nível 2</option>
+                        <option>Nível 3</option><option>Nível 4</option><option>Nível 5</option>
+                        <option>Téc. Máxima</option><option>Reversão</option>
+                    </select>
+                    <input type="text" placeholder="Nome do Feitiço" class="col-span-2 bg-gray-900 border border-gray-800 rounded px-2 py-0.5 text-xs font-bold text-white">
+                </div>
+                <textarea rows="2" placeholder="Dano, Alcance, Custo de Energia e Efeito..." class="w-full bg-gray-900 border border-gray-800 rounded px-2 py-1 text-xs focus:outline-none text-gray-300"></textarea>
+            `;
+            container.appendChild(newFeitico);
+        }
+
+        // 4. ADICIONADOR DINÂMICO DE ITENS NO INVENTÁRIO
+        function addItem() {
+            const tbody = document.getElementById('inventario-body');
+            const newRow = document.createElement('tr');
+            newRow.className = "hover:bg-gray-800/30 transition";
+            newRow.innerHTML = `
+                <td class="p-2"><input type="text" placeholder="Nome do Item / Ferramenta" class="w-full bg-transparent border border-transparent hover:border-gray-800 focus:border-purple-500 rounded px-1 py-0.5 text-xs"></td>
+                <td class="p-2"><input type="number" value="1" class="w-full bg-transparent text-center text-xs"></td>
+                <td class="p-2"><input type="number" value="0" class="w-full bg-transparent text-center text-xs"></td>
+                <td class="p-2"><input type="text" value="-" class="w-full bg-transparent text-center text-xs"></td>
+                <td class="p-2 text-center">
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-gray-500 hover:text-red-400 text-xs transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        // 5. ADICIONADOR DINÂMICO DE INVOCAÇÕES (SHIKIGAMIS)
+        function addInvocacao() {
+            const container = document.getElementById('invocacoes-container');
+            const newInv = document.createElement('div');
+            newInv.className = "bg-gray-950 p-3 rounded border border-gray-800 relative space-y-2.5 transition hover:border-green-900";
+            newInv.innerHTML = `
+                <button onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-gray-500 hover:text-red-400 text-xs transition">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+                <div class="flex justify-between items-center border-b border-gray-800 pb-1.5 pr-6">
+                    <input type="text" placeholder="Nome da Invocação" class="bg-transparent font-bold text-sm text-purple-300 focus:outline-none w-2/3">
+                    <input type="text" placeholder="Grau: 4º" class="bg-transparent text-right text-gray-400 w-16 focus:outline-none text-xs">
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                    <div class="bg-gray-900 p-1 rounded border border-gray-800"><p class="text-gray-400 text-[9px]">Vida</p><input type="text" value="20/20" class="w-full bg-transparent text-center font-bold text-red-400"></div>
+                    <div class="bg-gray-900 p-1 rounded border border-gray-800"><p class="text-gray-400 text-[9px]">Defesa</p><input type="text" value="10" class="w-full bg-transparent text-center font-bold text-yellow-500"></div>
+                    <div class="bg-gray-900 p-1 rounded border border-gray-800"><p class="text-gray-400 text-[9px]">Desloc.</p><input type="text" value="9m" class="w-full bg-transparent text-center font-bold text-green-400"></div>
+                </div>
+                <div>
+                    <label class="text-gray-400 text-[10px] block font-bold mb-0.5">Ações & Características (Atributos/Ataques):</label>
+                    <textarea rows="2" placeholder="Ex: Mordida: d20+4 (Dano 1d6+2)..." class="w-full bg-gray-900 border border-gray-800 rounded p-1 text-xs focus:outline-none text-gray-300"></textarea>
+                </div>
+            `;
+            container.appendChild(newInv);
+        }
+
+        // CARREGA ELEMENTOS INICIAIS AUTOMATICAMENTE PARA NÃO FICAR TOTALMENTE VAZIO
+        window.onload = function() {
+            addFeitico();
+            addItem();
+            addInvocacao();
+        }
+
+        // 6. MOTOR GRÁFICO DO RADAR (ESTILO XENOVERSE)
+        const ctx = document.getElementById('xenoverseRadar').getContext('2d');
+        const inputs = {
+            for: document.getElementById('attr-for'),
+            des: document.getElementById('attr-des'),
+            con: document.getElementById('attr-con'),
+            int: document.getElementById('attr-int'),
+            sab: document.getElementById('attr-sab'),
+            pre: document.getElementById('attr-pre')
+        };
+
+        const xenoverseRadar = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['FOR', 'DES', 'CON', 'INT', 'SAB', 'PRE'],
+                datasets: [{
+                    data: [inputs.for.value, inputs.des.value, inputs.con.value, inputs.int.value, inputs.sab.value, inputs.pre.value],
+                    backgroundColor: 'rgba(147, 51, 234, 0.25)',
+                    borderColor: 'rgba(168, 85, 247, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#22d3ee',
+                    pointBorderColor: '#fff',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(75, 85, 99, 0.4)' },
+                        grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                        pointLabels: { color: '#e5e7eb', font: { size: 11, weight: 'bold' } },
+                        ticks: { display: false, stepSize: 5 },
+                        suggestedMin: 0,
+                        suggestedMax: 25
+                    }
+                }
+            }
+        });
+
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', () => {
+                xenoverseRadar.data.datasets[0].data = [
+                    parseInt(inputs.for.value) || 0,
+                    parseInt(inputs.des.value) || 0,
+                    parseInt(inputs.con.value) || 0,
+                    parseInt(inputs.int.value) || 0,
+                    parseInt(inputs.sab.value) || 0,
+                    parseInt(inputs.pre.value) || 0
+                ];
+                xenoverseRadar.update();
+            });
+        });
+    </script>
+</body>
+</html>
